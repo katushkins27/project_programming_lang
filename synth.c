@@ -5,7 +5,8 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType type, float volume) {
+void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType type, float volume, ADSREnvelope adsr) {
+    float total_duration = (float)num_samples / 44100.0;
     for (int i = 0; i < num_samples; i++) {
         double t = (double)i / 44100.0;
         double value = 0.0;
@@ -30,6 +31,35 @@ void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType 
             }
         }
 
-        buffer[i] = (int16_t)(value * volume * 10000.0);
+        // Считаем коэффициент ADSR
+        float envelope = 1.0f;
+        
+        // Нарастание
+        if (t < adsr.attack && adsr.attack > 0.0f) {
+            envelope = (float)(t / adsr.attack);
+        }
+        // Спад и удержание
+        else if (t < (total_duration - adsr.release)) {
+            float time_in_ds = (float)(t - adsr.attack);
+            float decay_time = adsr.decay;
+            if (decay_time > 0.0f && time_in_ds < decay_time) {
+                float progress = time_in_ds / decay_time;
+                envelope = 1.0f - (1.0f - adsr.sustain) * progress;
+            } else {
+                envelope = adsr.sustain;
+            }
+        }
+        // Затухание в конце
+        else {
+            float time_to_end = (float)(total_duration - t);
+            if (adsr.release > 0.0f) {
+                envelope = adsr.sustain * (time_to_end / adsr.release);
+                if (envelope < 0.0f) envelope = 0.0f;
+            } else {
+                envelope = 0.0f;
+            }
+        }
+
+        buffer[i] = (int16_t)(value * volume * envelope * 10000.0);
     }
 }

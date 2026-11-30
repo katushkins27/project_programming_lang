@@ -9,6 +9,13 @@ typedef enum {
     WAVE_SAW       // Пила
 } WaveType;
 
-void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType type, float volume);
+// Настройка ADSR-огибающей
+typedef struct {
+    float attack;
+    float decay;
+    float sustain;
+    float release;
+} ADSREnvelope;
 
+void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType type, float volume, ADSREnvelope adsr);
 #endif

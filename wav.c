@@ -16,7 +16,7 @@ void save_wav(const char *filename, int16_t *samples, int total_samples) {
         .bitsPerSample = 16,
         .byteRate = SAMPLE_RATE * 1 * (16 / 8),
         .blockAlign = 1 * (16 / 8),
-        .data = {'d', 'a', 't', 'а'},
+        .data = {'d', 'a', 't', 'a'},
     };
     header.data[0] = 'd'; header.data[1] = 'a'; header.data[2] = 't'; header.data[3] = 'a';
     header.dataSize = data_size;
