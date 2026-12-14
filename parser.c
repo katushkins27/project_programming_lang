@@ -7,6 +7,7 @@ SongScore parse_score_file(const char *filename) {
     SongScore score;
     score.notes = NULL;
     score.count = 0;
+    score.default_tempo = 120;
 
     FILE *file = fopen(filename, "r");
     if (!file) {
@@ -42,6 +43,18 @@ SongScore parse_score_file(const char *filename) {
             score.notes[score.count].wave_type = type;
             score.notes[score.count].frequency = freq;
             score.notes[score.count].duration = dur;
+            score.notes[score.count].is_rest = 0;
+            score.count++;
+        }
+        else if (sscanf(line, "REST %f", &dur) == 1) {
+            if (score.count >= capacity) {
+                capacity *= 2;
+                score.notes = (NoteCommand *)realloc(score.notes, capacity * sizeof(NoteCommand));
+            }
+
+            score.notes[score.count].frequency = 0.0;
+            score.notes[score.count].duration = dur;
+            score.notes[score.count].is_rest = 1;
             score.count++;
         }
     }

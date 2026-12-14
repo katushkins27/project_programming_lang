@@ -32,18 +32,17 @@ void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType 
         }
 
         // Считаем коэффициент ADSR
-        float envelope = 1.0f;
-        
+        float envelope = 0.0f;
+        float release_start = total_duration - adsr.release;
+        if (release_start < adsr.attack) release_start = adsr.attack;
         // Нарастание
         if (t < adsr.attack && adsr.attack > 0.0f) {
             envelope = (float)(t / adsr.attack);
-        }
         // Спад и удержание
-        else if (t < (total_duration - adsr.release)) {
-            float time_in_ds = (float)(t - adsr.attack);
-            float decay_time = adsr.decay;
-            if (decay_time > 0.0f && time_in_ds < decay_time) {
-                float progress = time_in_ds / decay_time;
+        } else if (t < release_start) {
+            float time_in_decay = (float)(t - adsr.attack);
+            if (adsr.decay > 0.0f && time_in_decay < adsr.decay) {
+                float progress = time_in_decay / adsr.decay;
                 envelope = 1.0f - (1.0f - adsr.sustain) * progress;
             } else {
                 envelope = adsr.sustain;
@@ -51,9 +50,11 @@ void generate_wave(int16_t *buffer, int num_samples, double frequency, WaveType 
         }
         // Затухание в конце
         else {
-            float time_to_end = (float)(total_duration - t);
-            if (adsr.release > 0.0f) {
-                envelope = adsr.sustain * (time_to_end / adsr.release);
+            float time_in_release = (float)(t - release_start);
+            float rel_duration = total_duration - release_start;
+            if (rel_duration > 0.0f) {
+                float progress = time_in_release / rel_duration;
+                envelope = adsr.sustain * (1.0f - progress);
                 if (envelope < 0.0f) envelope = 0.0f;
             } else {
                 envelope = 0.0f;

@@ -17,4 +17,13 @@ void delay_process(DelayEffect *delay, int16_t *buffer, int num_samples);
 // Освобождение памяти
 void delay_free(DelayEffect *delay);
 
+// Фильтр низких частот
+typedef struct {
+    float alpha;
+    float prev_output;
+} LowPassFilter;
+
+void lowpass_init(LowPassFilter *filter, float cutoff_hz, int sample_rate);
+void lowpass_process(LowPassFilter *filter, int16_t *buffer, int num_samples);
+
 #endif
