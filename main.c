@@ -47,7 +47,7 @@ int main() {
         if (!score.notes[i].is_rest) {
             int16_t *note_buffer = (int16_t *)malloc(note_samples * sizeof(int16_t));
             if (note_buffer) {
-                generate_wave(note_buffer, note_samples, score.notes[i].frequency, WAVE_SINE, 0.75f, bell_lead);
+                generate_wave(note_buffer, note_samples, score.notes[i].frequency, score.notes[i].wave_type, 0.75f, bell_lead);
                 for (int j = 0; j < note_samples; j++) {
                     lead_buffer[current_sample_offset + j] = note_buffer[j];
                 }
@@ -64,7 +64,7 @@ int main() {
         if (!score.notes[i].is_rest && score.notes[i].frequency > 0.0) {
             int16_t *note_buffer = (int16_t *)malloc(note_samples * sizeof(int16_t));
             if (note_buffer) {
-                generate_wave(note_buffer, note_samples, score.notes[i].frequency / 2.0, WAVE_SINE, 0.30f, soft_bass);
+                generate_wave(note_buffer, note_samples, score.notes[i].frequency / 2.0, score.notes[i].wave_type, 0.30f, soft_bass);
                 for (int j = 0; j < note_samples; j++) {
                     bass_buffer[current_sample_offset + j] = note_buffer[j];
                 }
