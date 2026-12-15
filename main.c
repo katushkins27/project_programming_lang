@@ -1,5 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include "wav.h"
 #include "synth.h"
 #include "dsp.h"
@@ -7,16 +10,20 @@
 #include "mixer.h"
 
 int main() {
+    #ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8); // Включаем UTF-8 для русского языка в консоли
+    #endif
     SongScore score = parse_score_file("song.txt");
     if (score.count == 0) {
         printf("Партитура пуста или файл не найден!\n");
         return 1;
     }
-    printf("Успешно загружено нот из файла: %d\n", score.count);
+    printf("Успешно загружено нот из файла: %d (Темп: %d BPM)\n", score.count, score.default_tempo);
 
+    float tempo_scale = 140.0f / (float)score.default_tempo;
     int total_samples = 0;
     for (int i = 0; i < score.count; i++) {
-        total_samples += (int)(score.notes[i].duration * SAMPLE_RATE);
+        total_samples += (int)(score.notes[i].duration * tempo_scale * SAMPLE_RATE);
     }
 
     int16_t *lead_buffer = (int16_t *)calloc(total_samples, sizeof(int16_t));
@@ -35,7 +42,7 @@ int main() {
     // Ведущая дорожка
     int current_sample_offset = 0;
     for (int i = 0; i < score.count; i++) {
-        int note_samples = (int)(score.notes[i].duration * SAMPLE_RATE);
+        int note_samples = (int)(score.notes[i].duration * tempo_scale * SAMPLE_RATE);
         
         if (!score.notes[i].is_rest) {
             int16_t *note_buffer = (int16_t *)malloc(note_samples * sizeof(int16_t));
@@ -52,7 +59,7 @@ int main() {
     // Бас дорожка
     current_sample_offset = 0;
     for (int i = 0; i < score.count; i++) {
-        int note_samples = (int)(score.notes[i].duration * SAMPLE_RATE);
+        int note_samples = (int)(score.notes[i].duration * tempo_scale * SAMPLE_RATE);
         
         if (!score.notes[i].is_rest && score.notes[i].frequency > 0.0) {
             int16_t *note_buffer = (int16_t *)malloc(note_samples * sizeof(int16_t));
@@ -83,7 +90,7 @@ int main() {
     free(lead_buffer);
     free(bass_buffer);
     free(final_mix);
-    free_score(&score);;
+    free_score(&score);
 
     printf("Готово! Файл 'full_song.wav' сохранен.\n");
     return 0;

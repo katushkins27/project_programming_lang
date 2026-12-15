@@ -25,6 +25,13 @@ SongScore parse_score_file(const char *filename) {
         if (line[0] == '\n' || line[0] == '\r' || line[0] == '#') {
             continue;
         }
+        int tempo_val;
+        if (sscanf(line, "TEMPO: %d", &tempo_val) == 1 || sscanf(line, "TEMPO %d", &tempo_val) == 1) {
+            if (tempo_val > 0) {
+                score.default_tempo = tempo_val;
+            }
+            continue;
+        }
 
         char wave_str[32];
         double freq;
